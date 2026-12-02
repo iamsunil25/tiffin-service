@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunil's Tiffin Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Prepaid Balance Strip -->
+    <section class="wallet-strip" id="walletStrip" aria-label="Prepaid balance summary">
+      <div class="wallet-metrics">
+        <div class="wallet-item">
+          <span class="wallet-label">Already Paid</span>
+          <strong class="wallet-value" id="paidMoney">₹800</strong>
+        </div>
+        <div class="wallet-divider" aria-hidden="true"></div>
+        <div class="wallet-item">
+          <span class="wallet-label">10-Order Cycle</span>
+          <strong class="wallet-value" id="cycleProgressText">0 / 10 orders</strong>
+        </div>
+        <div class="wallet-divider" aria-hidden="true"></div>
+        <div class="wallet-item">
+          <span class="wallet-label">Remaining Balance</span>
+          <strong class="wallet-value wallet-balance" id="remainingBalance">₹800</strong>
+        </div>
+      </div>
+
+      <div class="wallet-right">
+        <div class="cycle-bar-wrap" aria-hidden="true">
+          <div class="cycle-bar-fill" id="cycleProgressBar"></div>
+        </div>
+        <button type="button" id="openPayModalBtn" class="pay-now-btn">
+          Pay ₹<span class="batch-amount-inline">800</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Full-Width Tiffin Order List -->
+    <section class="panel list-panel" aria-label="Tiffin schedule list">
+      <div class="list-toolbar">
+        <div>
+          <h2>Tiffin Order List (3 Months)</h2>
+          <p class="panel-sub" id="listSubtitle">Loading schedule...</p>
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="monthFilter" class="month-select" aria-label="Filter by month">
+            <option value="all">All 3 Months</option>
+          </select>
+
+          <div class="filter-tabs" role="tablist" aria-label="Filter tiffin orders">
+            <button type="button" class="filter-tab active" data-filter="all">All</button>
+            <button type="button" class="filter-tab" data-filter="ordered">Ordered</button>
+            <button type="button" class="filter-tab" data-filter="not-ordered">Not Ordered</button>
+            <button type="button" class="filter-tab" data-filter="leave">Leave</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-header-row" aria-hidden="true">
+        <span>Name</span>
+        <span>Calendar Date</span>
+        <span>Day</span>
+        <span>Tiffin Status</span>
+        <span>Money</span>
+        <span class="col-action">Action</span>
+      </div>
+
+      <ul id="tiffinList" class="tiffin-list" aria-live="polite"></ul>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-emoji">🍽️</div>
+        <h3>No matching entries</h3>
+        <p>Try switching the status or month filter above.</p>
+      </div>
+
+      <footer class="list-footer">
+        <div class="footer-note">
+          Rate: <strong>₹<span class="rate-inline">80</span></strong> per ordered tiffin &bull; Saturday &amp; Sunday are marked as <strong>Leave</strong> (locked)
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div id="unlockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+    <div class="modal-card" id="unlockModalCard">
+      <div class="modal-head">
+        <div class="modal-icon" aria-hidden="true">🔒</div>
+        <div>
+          <h3 id="unlockModalTitle">Unlock Tiffin Row</h3>
+          <p id="unlockModalDesc" class="modal-desc">Enter secret number (12th roll number) to unlock this row.</p>
+        </div>
+      </div>
+
+      <form id="unlockForm" class="modal-form">
+        <label for="secretCodeInput" class="modal-label">Secret Number (12th Roll Number)</label>
+        <div class="modal-input-wrap">
+          <input
+            type="password"
+            id="secretCodeInput"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Enter secret number"
+            required
+          />
+          <button type="button" id="toggleSecretBtn" class="eye-btn" aria-label="Show secret number">👁</button>
+        </div>
+        <p id="unlockError" class="modal-error hidden" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelUnlockBtn" class="ghost-btn">Cancel</button>
+          <button type="submit" class="modal-submit-btn">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="payModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal-card pay-modal-card" id="payModalCard">
+      <div class="modal-head">
+        <div class="modal-icon pay-modal-icon" aria-hidden="true">💳</div>
+        <div>
+          <h3 id="payModalTitle">Please Pay ₹800</h3>
+          <p id="payModalDesc" class="modal-desc">10 orders completed! Your remaining balance is ₹0.</p>
+        </div>
+      </div>
+
+      <div class="pay-summary-box">
+        <div class="pay-row">
+          <span>Already Paid</span>
+          <strong id="payModalAlreadyPaid">₹800</strong>
+        </div>
+        <div class="pay-row">
+          <span>Total Orders Used</span>
+          <strong id="payModalUsed">₹800 (10 orders)</strong>
+        </div>
+        <div class="pay-row">
+          <span>Current Remaining</span>
+          <strong id="payModalRemaining" class="text-danger">₹0</strong>
+        </div>
+        <div class="pay-row pay-row-highlight">
+          <span>Pay Amount</span>
+          <strong id="payModalAmount">₹800</strong>
+        </div>
+        <div class="pay-row">
+          <span>Balance After Payment</span>
+          <strong id="payModalAfterBalance" class="text-success">₹800</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelPayBtn" class="ghost-btn">Close</button>
+        <button type="button" id="confirmPayBtn" class="modal-submit-btn">Pay ₹800 Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
